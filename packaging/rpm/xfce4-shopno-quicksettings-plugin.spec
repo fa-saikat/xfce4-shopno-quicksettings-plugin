@@ -1,5 +1,5 @@
 Name:           xfce4-shopno-quicksettings-plugin
-Version:        0.4.1
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Windows 11 style quick settings for the Xfce panel
 
@@ -72,6 +72,15 @@ and icon theme.
 %{_prefix}/lib/modules-load.d/shopno-quicksettings-i2c.conf
 
 %changelog
+* Mon Dec 21 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.5.0-1
+- Display tile for multi-monitor layouts: this monitor only, mirror, or
+  extend right or left, applied through Xfce's display settings, with 15
+  seconds to keep or revert each change
+- Needs libnm 1.30 or newer, which the Ethernet tile already used
+- The license names the icon's GPL-3.0-or-later, and the GPL-3 text is
+  included
+- Recommends xfce4-settings, for display layouts
+
 * Thu Dec 17 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.4.1-1
 - On a vertical panel or a deskbar, the icons stack along the panel
   instead of being cut off, and follow changes to the panel's mode or
