@@ -3,7 +3,8 @@ Version:        0.4.1
 Release:        1%{?dist}
 Summary:        Windows 11 style quick settings for the Xfce panel
 
-License:        GPL-2.0-or-later
+# The plugin is GPL-2.0-or-later; its icon is GPL-3.0-or-later
+License:        GPL-2.0-or-later AND GPL-3.0-or-later
 URL:            https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
@@ -61,7 +62,7 @@ external monitors over DDC/CI, and follows the GTK and icon theme.
 # language. Until then rpm rejects the empty list.
 
 %files
-%license COPYING
+%license COPYING LICENSES/GPL-3.0-or-later.txt
 %doc README.md extras/picom/shopno-quicksettings.conf
 %{_libdir}/xfce4/panel/plugins/libshopno-quicksettings.so
 %{_datadir}/xfce4/panel/plugins/shopno-quicksettings.desktop

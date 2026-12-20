@@ -312,7 +312,8 @@ Shopno Quick Settings is released under the
 [GNU General Public License v2.0 or later](COPYING).
 
 The icon in `data/icons/shopno-quicksettings.svg` is the ShopnoOS logo,
-© 2026 JaduPc, licensed under the GNU General Public License v3.0 or later. It
+© 2026 JaduPc, licensed under the
+[GNU General Public License v3.0 or later](LICENSES/GPL-3.0-or-later.txt). It
 stands in until Shopno Quick Settings has a logo of its own. ShopnoOS Linux is
 a trademark of JaduPc.
 
