@@ -532,7 +532,7 @@ static gboolean
 display_cleanup (gpointer data)
 {
   DisplayTile *display = data;
-  gchar   *profile;
+  gchar       *profile;
 
   display->cleanup_id = 0;
 
@@ -1088,8 +1088,8 @@ void
 shopno_qs_display_attach (ShopnoQsWindow *window)
 {
   DisplayTile *display = g_new0 (DisplayTile, 1);
-  GtkWidget *page;
-  GError    *error = NULL;
+  GtkWidget   *page;
+  GError      *error = NULL;
 
   display->window = window;
   display->screen = gtk_widget_get_screen (GTK_WIDGET (window));

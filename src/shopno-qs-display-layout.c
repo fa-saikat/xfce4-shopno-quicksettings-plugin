@@ -42,7 +42,8 @@ shopno_qs_display_outputs_free (ShopnoQsDisplayOutput *outputs,
 
 
 
-void
+/* The size an output takes on the screen, after rotation and scale */
+static void
 shopno_qs_display_state_size (const ShopnoQsDisplayOutput *output,
                               const ShopnoQsDisplayState  *state,
                               gint                        *width,

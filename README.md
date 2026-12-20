@@ -1,91 +1,125 @@
-# Shopno Quick Settings
+<p align="center">
+  <img src="docs/screenshots/banner.png" alt="Shopno Quick Settings: a Windows 11 style quick settings flyout and tray for the Xfce panel, showing the flyout with Wi-Fi, Bluetooth, Do not disturb, Night light and Display tiles and the brightness and volume sliders">
+</p>
 
-<p>
+<p align="center">
   <a href="https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fa-saikat/xfce4-shopno-quicksettings-plugin?style=for-the-badge&color=8e5bd6&labelColor=2b2b33"></a>
   <a href="https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/fa-saikat/xfce4-shopno-quicksettings-plugin/build.yml?branch=main&style=for-the-badge&label=build&labelColor=2b2b33"></a>
   <img alt="Xfce 4.18+" src="https://img.shields.io/badge/Xfce-4.18%2B-2284f2?style=for-the-badge&labelColor=2b2b33&logo=xfce&logoColor=white">
   <a href="COPYING"><img alt="License: GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0+-6b7280?style=for-the-badge&labelColor=2b2b33"></a>
 </p>
 
-A Windows 11-style quick settings flyout and system tray for the Xfce panel:
-Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light, brightness,
-volume and battery in one place, behind one set of icons on the panel,
-with other apps' tray icons next to them.
-
-<a href="#features">Features</a> ·
-<a href="#requirements">Requirements</a> ·
-<a href="#installing">Install</a> ·
-<a href="#building">Build</a> ·
-<a href="#limitations">Limitations</a> ·
-<a href="#credits">Credits</a>
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#options">Options</a> ·
+  <a href="#requirements">Requirements</a> ·
+  <a href="#installing">Install</a> ·
+  <a href="#building">Build</a> ·
+  <a href="#limitations">Limitations</a> ·
+  <a href="#about-the-code">About the code</a> ·
+  <a href="#credits">Credits</a>
+</p>
 
 > [!NOTE]
 > Shopno Quick Settings is young. It works, but expect rough edges, and please
 > [report them](https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin/issues/new/choose).
 
+> [!WARNING]
+> **This project is AI-assisted.** Most of the code was written by AI,
+> directed and tested by the author. See [About the code](#about-the-code).
+
 ## Why this exists
 
-I built it for [ShopnoOS](https://github.com/fa-saikat/shopno-os), alongside
-[Shopno Menu](https://github.com/fa-saikat/xfce4-shopno-menu-plugin). Xfce
-spreads these controls over separate applets (nm-applet, Blueman, the
+I built it for [ShopnoOS](https://github.com/fa-saikat/shopno-os), next to
+[Shopno Menu](https://github.com/fa-saikat/xfce4-shopno-menu-plugin) and
+[Shopno Calendar](https://github.com/fa-saikat/xfce4-shopno-calendar-plugin).
+Xfce spreads these controls over separate applets (nm-applet, Blueman, the
 PulseAudio plugin, the power manager plugin), each with its own icon and
 menu. People coming from Windows expect one flyout. There wasn't one for
 Xfce under a free license, so I made it.
 
+It works on any distribution with Xfce 4.18 or newer.
+
 ## Features
 
-**Panel button.** Network, volume and battery icons, like the Windows 11
-taskbar. Scroll on it to change the volume; hover for a summary.
+One button on the panel, with network, volume and battery icons as on the
+Windows 11 taskbar. Click it for the flyout: tiles three to a row, then the
+brightness and volume sliders, then the battery and a settings button. A
+tile with a chevron opens a page of its own.
 
-**System tray.** Tray icons of other apps, such as ibus, qBittorrent or
-Telegram, sit left of the panel button, so Xfce's System Tray plugin is not
-needed. Click an icon to open the app, middle-click for its second action,
-right-click for its menu, scroll to scroll it. Icons of older apps that
-use the XEmbed tray, such as ibus on Xfce, Wine and Java programs, show
-too, drawn and clicked by the app itself. As on Windows 11, new apps wait
-behind a **^** button that opens a small flyout of hidden icons; choose
-which apps show on the panel, or not at all, in Properties. nm-applet's
-icon is not shown by default, since the Wi-Fi tile does its job.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/wifi.gif" alt="Opening the Wi-Fi page, picking a secured network, typing its password in place and connecting">
+      <p><b>Wi-Fi in place.</b> Networks in range, the connected one first, then the strongest. Pick one and type the password right in the list, with no dialog. Connected networks get a <b>Disconnect</b> button.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/bluetooth.gif" alt="Turning Bluetooth on, opening its page and connecting a pair of headphones, which then shows its battery level">
+      <p><b>Bluetooth devices.</b> Turn the adapter on, lifting an rfkill block if needed, and connect or disconnect paired devices. Headphones show their battery level, and the tile shows the device's name.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="docs/screenshots/tray.gif" alt="Clicking the ^ button for the hidden tray icons, right-clicking the Blueman icon for its menu, then the screen recorder's icon for its menu" width="660">
+      <p><b>The system tray, built in.</b> Other apps' tray icons sit next to the button, so Xfce's System Tray plugin isn't needed. As on Windows 11, new apps wait behind a <b>^</b> button. Click an icon to open the app, right-click for its menu, middle-click for its second action. Older XEmbed icons (ibus, Wine and Java programs) work too.</p>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/toggles.gif" alt="Turning Do not disturb on and off, then turning Night light on">
+      <p><b>Do not disturb and Night light.</b> Hold back notification popups from xfce4-notifyd, or warm the screen color. Night light stays on across restarts.</p>
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/display.gif" alt="Opening the Display page with This monitor only, Mirror at 1920 × 1080, Extend right ticked with DP-5 then HDMI-0, and Extend left">
+      <p><b>Multi-monitor layouts.</b> Shown while two or more monitors are connected: this monitor only, mirror, or extend right or left. Every change asks whether to keep it, and goes back by itself after 15 seconds.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top" align="center">
+      <img src="docs/screenshots/brightness.gif" alt="Dragging the brightness slider in the flyout down and back up on a desktop PC, with a Brightness 100% tooltip" width="400">
+      <p><b>Brightness on desktops too.</b> Laptops set the built-in screen; desktop PCs set external monitors over DDC/CI, with no extra programs. See <a href="#monitor-brightness">Monitor brightness</a>.</p>
+    </td>
+  </tr>
+</table>
 
-**Tiles**, three to a row. Split tiles have a chevron that opens a page.
+Also:
 
-- **Wi-Fi**: turns the radio on or off and shows the network you are
-  connected to. Its page lists networks in range; click one to connect,
-  type the password in place for a new one, or disconnect.
-- **Ethernet**: shown while a cable is plugged in. Click it to disconnect,
-  and again to connect. A disconnected cable stays off until you connect it
-  again.
-- **Bluetooth**: turns the adapter on or off, lifting an rfkill block if
-  needed. Its page lists paired devices; click one to connect or disconnect.
-- **Do not disturb**: holds back notification popups from xfce4-notifyd.
-- **Night light**: warms the screen color. Stays on across restarts.
-- **Display**: shown while two or more monitors are connected. Its page
-  switches between **This monitor only** (the one the flyout is on),
-  **Mirror**, **Extend right** and **Extend left**. Extend places the other
-  monitors right or left of the main one: the primary monitor, else a
-  laptop's built-in screen, else the first one connected. The page shows
-  the order. With three or more monitors, Extend puts them all in a row.
-  After a change it asks whether to keep it, and goes back to the previous
-  layout after 15 seconds without an answer. Kept layouts are saved in Xfce's display
-  settings, so they stay after logging in again. Saved display profiles
-  and the primary monitor are left alone.
+- **Ethernet tile**, shown while a cable is plugged in. Click it to
+  disconnect, and again to connect.
+- **Volume** with mute on the speaker icon. The chevron picks the output
+  device.
+- **Scroll on the panel button** to change the volume, and **hover** for a
+  summary of the network, volume and battery.
+- **Battery** level and time remaining in the footer, from UPower.
+- **Missing services are explained.** A tile whose service isn't running is
+  greyed out, with a tooltip saying why.
+- **Escape** steps back from a page, then closes the flyout.
+- **Any panel.** The flyout opens next to the button on any panel edge,
+  including vertical panels and deskbars.
+- Follows your **GTK theme**, light or dark, and its accent color.
+- Optional **background blur** with [picom](https://github.com/yshui/picom).
 
-**Sliders.**
+### Display layouts
 
-- **Brightness** of a laptop screen, or on desktop PCs of the external
-  monitors over DDC/CI, with no extra programs needed. Hidden when neither
-  can be changed. See [Monitor brightness](#monitor-brightness).
-- **Volume**, with mute on the speaker icon. Its page picks the output device.
+**This monitor only** keeps the monitor the flyout is on. **Extend right**
+and **Extend left** place the other monitors right or left of the main one:
+the primary monitor, else a laptop's built-in screen, else the first one
+connected. Each row shows the order, and with three or more monitors Extend
+puts them all in a row. Layouts are applied through Xfce's own display
+settings, so a kept layout stays after logging in again. Saved display
+profiles and the primary monitor are left alone.
 
-<p align="center">
-  <img src="docs/screenshots/brightness.gif" alt="Dragging the brightness slider in the flyout down and back up on a desktop PC, with a Brightness 100% tooltip" width="400">
-</p>
+## Options
 
-**Footer.** Battery level and time remaining, and a button for all settings.
+Right-click the panel button and choose **Properties**. Changes apply
+straight away.
 
-**Properties.** Choose which tiles to show, where each tray icon goes (on
-the panel, behind ^, or not shown), the Night light color temperature, and
-background blur.
+| Option | What it does | Default |
+|---|---|---|
+| **Tiles** | Which tiles show: Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light and Display | All |
+| **Night light color temperature** | From warmer (1500 K) to cooler (6000 K) | 4000 K |
+| **Tray icons** | For each app: on the panel, behind ^, or not shown | Behind ^; nm-applet not shown, since the Wi-Fi tile does its job |
+| **Blur the background behind the flyout** | Background blur, with picom | Off |
 
 ## Requirements
 
@@ -147,7 +181,7 @@ Dependencies:
 |--------------------------------------------------|-----------------|
 | GTK                                              | 3.24            |
 | libxfce4panel, libxfce4ui, libxfce4util, xfconf  | 4.18            |
-| libnm                                            | 1.24            |
+| libnm                                            | 1.30            |
 | libpulse, libpulse-mainloop-glib                 | 15.0            |
 | libX11, libXrandr                                | any, RandR 1.2  |
 | libdbusmenu-gtk3                                 | 16.04           |
@@ -256,7 +290,7 @@ are in
 
 ## Limitations
 
-- **X11 only.** Night light and the input grab need X11.
+- **X11 only.** Night light, display layouts and the input grab need X11.
 - **No Bluetooth pairing yet.** Pairing new devices needs a PIN agent; use
   Blueman for that.
 - **No enterprise Wi-Fi in the flyout.** 802.1X networks open
@@ -274,6 +308,27 @@ are in
 
 If one of these matters to you,
 [open a feature request](https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin/issues/new/choose).
+
+## About the code
+
+Shopno Quick Settings is AI-assisted. Most of the code was written by AI,
+and directed, reviewed and tested by me. I decided what it does and how it
+should look, checked each change on my own machine or a VM before merging
+it, and sent back what didn't work. After the first commit, every change
+went through its own pull request, so the history shows how it was built.
+
+How it is checked today:
+
+- CI builds the plugin with warnings as errors on Debian 13, Ubuntu 24.04
+  (Xfce 4.18), Fedora and Arch, and builds and install-tests the packages
+  for each of them. The Debian package also goes through lintian.
+- Before 0.5.0, it went through valgrind in a real panel on a three-monitor
+  test screen, GCC's static analyzer, cppcheck and lintian at its strictest
+  settings. None of them found a problem in the plugin's own code.
+- There is no automated test suite in the repository yet.
+
+If you find something wrong in the code, please say so in an issue. It gets
+the same attention as any other bug.
 
 ## Contributing
 
@@ -312,7 +367,8 @@ Shopno Quick Settings is released under the
 [GNU General Public License v2.0 or later](COPYING).
 
 The icon in `data/icons/shopno-quicksettings.svg` is the ShopnoOS logo,
-© 2026 JaduPc, licensed under the GNU General Public License v3.0 or later. It
+© 2026 JaduPc, licensed under the
+[GNU General Public License v3.0 or later](LICENSES/GPL-3.0-or-later.txt). It
 stands in until Shopno Quick Settings has a logo of its own. ShopnoOS Linux is
 a trademark of JaduPc.
 

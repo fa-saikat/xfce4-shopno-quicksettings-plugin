@@ -135,33 +135,6 @@ shopno_qs_window_update_visual (ShopnoQsWindow *self)
 
 
 
-/* Windows 11 lightens hovered items in both light and dark mode, which a
- * single rule based on theme colors cannot do. Tell the CSS which one the
- * theme is. */
-static void
-shopno_qs_window_style_updated (GtkWidget *widget)
-{
-  GtkStyleContext *context = gtk_widget_get_style_context (widget);
-  GdkRGBA          bg;
-  gboolean         dark = FALSE;
-
-  GTK_WIDGET_CLASS (shopno_qs_window_parent_class)->style_updated (widget);
-
-  if (gtk_style_context_lookup_color (context, "theme_bg_color", &bg))
-    dark = 0.2126 * bg.red + 0.7152 * bg.green + 0.0722 * bg.blue < 0.5;
-
-  /* Changing a class updates the style again, so only change it when needed */
-  if (dark != gtk_style_context_has_class (context, "dark"))
-    {
-      if (dark)
-        gtk_style_context_add_class (context, "dark");
-      else
-        gtk_style_context_remove_class (context, "dark");
-    }
-}
-
-
-
 static void
 shopno_qs_window_update_blur (ShopnoQsWindow *self)
 {
@@ -549,7 +522,6 @@ shopno_qs_window_class_init (ShopnoQsWindowClass *klass)
   widget_class->key_press_event = shopno_qs_window_key_press_event;
   widget_class->focus_out_event = shopno_qs_window_focus_out_event;
   widget_class->window_state_event = shopno_qs_window_window_state_event;
-  widget_class->style_updated = shopno_qs_window_style_updated;
 
   properties[PROP_SETTINGS] =
     g_param_spec_object ("settings", NULL, NULL, SHOPNO_TYPE_QS_SETTINGS,

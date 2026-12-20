@@ -3,7 +3,8 @@ Version:        0.4.1
 Release:        1%{?dist}
 Summary:        Windows 11 style quick settings for the Xfce panel
 
-License:        GPL-2.0-or-later
+# The plugin is GPL-2.0-or-later; its icon is GPL-3.0-or-later
+License:        GPL-2.0-or-later AND GPL-3.0-or-later
 URL:            https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
@@ -40,13 +41,14 @@ Suggests:       xfce4-power-manager
 Shopno Quick Settings is a panel plugin for Xfce modelled on the Windows 11
 quick settings flyout.
 
-It has tiles for Wi-Fi, Bluetooth, Do not disturb and Night light, sliders
-for screen brightness and volume, the battery level, and network, volume and
-battery icons on the panel button. It also shows other apps' tray icons
-(StatusNotifierItem), with an overflow flyout for hidden ones, and replaces
-Xfce's System Tray plugin. It talks to NetworkManager, BlueZ,
-PulseAudio or PipeWire, UPower and logind directly, sets the brightness of
-external monitors over DDC/CI, and follows the GTK and icon theme.
+It has tiles for Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light and
+multi-monitor layouts, sliders for screen brightness and volume, the battery
+level, and network, volume and battery icons on the panel button. It also
+shows other apps' tray icons (StatusNotifierItem), with an overflow flyout
+for hidden ones, and replaces Xfce's System Tray plugin. It talks to
+NetworkManager, BlueZ, PulseAudio or PipeWire, UPower and logind directly,
+sets the brightness of external monitors over DDC/CI, and follows the GTK
+and icon theme.
 
 %prep
 %autosetup
@@ -61,7 +63,7 @@ external monitors over DDC/CI, and follows the GTK and icon theme.
 # language. Until then rpm rejects the empty list.
 
 %files
-%license COPYING
+%license COPYING LICENSES/GPL-3.0-or-later.txt
 %doc README.md extras/picom/shopno-quicksettings.conf
 %{_libdir}/xfce4/panel/plugins/libshopno-quicksettings.so
 %{_datadir}/xfce4/panel/plugins/shopno-quicksettings.desktop
