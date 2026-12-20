@@ -68,12 +68,6 @@ typedef struct
 void           shopno_qs_display_outputs_free   (ShopnoQsDisplayOutput      *outputs,
                                                  guint                       n_outputs);
 
-/* The size an output takes on the screen, after rotation and scale */
-void           shopno_qs_display_state_size     (const ShopnoQsDisplayOutput *output,
-                                                 const ShopnoQsDisplayState  *state,
-                                                 gint                        *width,
-                                                 gint                        *height);
-
 gboolean       shopno_qs_display_state_equal    (const ShopnoQsDisplayOutput *output,
                                                  const ShopnoQsDisplayState  *a,
                                                  const ShopnoQsDisplayState  *b);
