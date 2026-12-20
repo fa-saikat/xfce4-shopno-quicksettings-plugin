@@ -256,7 +256,7 @@ are in
 
 ## Limitations
 
-- **X11 only.** Night light and the input grab need X11.
+- **X11 only.** Night light, display layouts and the input grab need X11.
 - **No Bluetooth pairing yet.** Pairing new devices needs a PIN agent; use
   Blueman for that.
 - **No enterprise Wi-Fi in the flyout.** 802.1X networks open

@@ -41,13 +41,14 @@ Suggests:       xfce4-power-manager
 Shopno Quick Settings is a panel plugin for Xfce modelled on the Windows 11
 quick settings flyout.
 
-It has tiles for Wi-Fi, Bluetooth, Do not disturb and Night light, sliders
-for screen brightness and volume, the battery level, and network, volume and
-battery icons on the panel button. It also shows other apps' tray icons
-(StatusNotifierItem), with an overflow flyout for hidden ones, and replaces
-Xfce's System Tray plugin. It talks to NetworkManager, BlueZ,
-PulseAudio or PipeWire, UPower and logind directly, sets the brightness of
-external monitors over DDC/CI, and follows the GTK and icon theme.
+It has tiles for Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light and
+multi-monitor layouts, sliders for screen brightness and volume, the battery
+level, and network, volume and battery icons on the panel button. It also
+shows other apps' tray icons (StatusNotifierItem), with an overflow flyout
+for hidden ones, and replaces Xfce's System Tray plugin. It talks to
+NetworkManager, BlueZ, PulseAudio or PipeWire, UPower and logind directly,
+sets the brightness of external monitors over DDC/CI, and follows the GTK
+and icon theme.
 
 %prep
 %autosetup
