@@ -27,6 +27,7 @@ shopno_qs_features_attach (ShopnoQsWindow *window)
   shopno_qs_bluetooth_attach (window);
   shopno_qs_dnd_attach (window);
   shopno_qs_night_light_attach (window);
+  shopno_qs_display_attach (window);
 
   /* Sliders */
   shopno_qs_brightness_attach (window);

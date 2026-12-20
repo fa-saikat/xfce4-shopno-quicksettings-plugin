@@ -40,6 +40,7 @@ tiles[] =
   { SHOPNO_QS_TILE_BLUETOOTH, N_("_Bluetooth") },
   { SHOPNO_QS_TILE_DND, N_("_Do not disturb") },
   { SHOPNO_QS_TILE_NIGHT_LIGHT, N_("_Night light") },
+  { SHOPNO_QS_TILE_DISPLAY, N_("Dis_play") },
 };
 
 

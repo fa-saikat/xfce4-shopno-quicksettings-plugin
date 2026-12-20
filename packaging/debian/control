@@ -38,6 +38,7 @@ Recommends:
  systemd,
  upower,
  xfce4-notifyd,
+ xfce4-settings,
 Suggests:
  blueman,
  network-manager-gnome,

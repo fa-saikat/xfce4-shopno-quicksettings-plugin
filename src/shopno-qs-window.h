@@ -38,6 +38,9 @@ void       shopno_qs_window_set_grab_input (ShopnoQsWindow   *window,
 
 ShopnoQsSettings *shopno_qs_window_get_settings (ShopnoQsWindow *window);
 
+/* The monitor the flyout opens on, or NULL before it has opened */
+GdkMonitor *shopno_qs_window_get_monitor   (ShopnoQsWindow   *window);
+
 /* Content, filled in by the feature modules */
 /* The id names the tile in the hidden-tiles setting */
 void       shopno_qs_window_add_tile       (ShopnoQsWindow   *window,

@@ -29,6 +29,7 @@ Recommends:     NetworkManager
 Recommends:     bluez
 Recommends:     upower
 Recommends:     xfce4-notifyd
+Recommends:     xfce4-settings
 Suggests:       blueman
 Suggests:       nm-connection-editor
 Suggests:       pavucontrol

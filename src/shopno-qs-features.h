@@ -26,6 +26,7 @@ G_BEGIN_DECLS
 /* Do not disturb was called Focus assist; the id stays for saved settings */
 #define SHOPNO_QS_TILE_DND          "focus-assist"
 #define SHOPNO_QS_TILE_NIGHT_LIGHT  "night-light"
+#define SHOPNO_QS_TILE_DISPLAY      "display"
 
 /* Each feature adds its tiles, sliders, pages and footer items to the
  * window, and lives as long as the window */
@@ -34,6 +35,7 @@ void shopno_qs_ethernet_attach  (ShopnoQsWindow *window);
 void shopno_qs_bluetooth_attach (ShopnoQsWindow *window);
 void shopno_qs_dnd_attach       (ShopnoQsWindow *window);
 void shopno_qs_night_light_attach (ShopnoQsWindow *window);
+void shopno_qs_display_attach   (ShopnoQsWindow *window);
 void shopno_qs_brightness_attach (ShopnoQsWindow *window);
 void shopno_qs_volume_attach    (ShopnoQsWindow *window);
 void shopno_qs_footer_attach    (ShopnoQsWindow *window);

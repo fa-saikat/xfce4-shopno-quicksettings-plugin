@@ -59,6 +59,16 @@ icon is not shown by default, since the Wi-Fi tile does its job.
   needed. Its page lists paired devices; click one to connect or disconnect.
 - **Do not disturb**: holds back notification popups from xfce4-notifyd.
 - **Night light**: warms the screen color. Stays on across restarts.
+- **Display**: shown while two or more monitors are connected. Its page
+  switches between **This monitor only** (the one the flyout is on),
+  **Mirror**, **Extend right** and **Extend left**. Extend places the other
+  monitors right or left of the main one: the primary monitor, else a
+  laptop's built-in screen, else the first one connected. The page shows
+  the order. With three or more monitors, Extend puts them all in a row.
+  After a change it asks whether to keep it, and goes back to the previous
+  layout after 15 seconds without an answer. Kept layouts are saved in Xfce's display
+  settings, so they stay after logging in again. Saved display profiles
+  and the primary monitor are left alone.
 
 **Sliders.**
 
@@ -92,12 +102,13 @@ missing is greyed out with a tooltip saying why.
 | Battery         | UPower                                                             |
 | Do not disturb  | xfce4-notifyd                                                      |
 | Night light     | An X11 session with XRandR                                         |
+| Display         | xfsettingsd (part of xfce4-settings) on X11                        |
 | Tray icons      | Apps that use StatusNotifierItem (KDE/AppIndicator tray icons), or |
 |                 | the older XEmbed tray on X11                                       |
 
 The **More … settings** links open nm-connection-editor, blueman-manager,
-pavucontrol, xfce4-power-manager-settings and xfce4-settings-manager when
-they are installed.
+pavucontrol, xfce4-display-settings, xfce4-power-manager-settings and
+xfce4-settings-manager when they are installed.
 
 Remove Xfce's **System Tray** plugin from the panel: Shopno Quick Settings
 shows tray icons itself, and with both, icons would show twice. Properties
