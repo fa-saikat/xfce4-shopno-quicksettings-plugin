@@ -837,3 +837,17 @@ shopno_qs_window_get_settings (ShopnoQsWindow *window)
 
   return window->settings;
 }
+
+
+
+GdkMonitor *
+shopno_qs_window_get_monitor (ShopnoQsWindow *window)
+{
+  g_return_val_if_fail (SHOPNO_IS_QS_WINDOW (window), NULL);
+
+  if (!window->anchored)
+    return NULL;
+
+  return gdk_display_get_monitor_at_point (gtk_widget_get_display (GTK_WIDGET (window)),
+                                           window->anchor_x, window->anchor_y);
+}
