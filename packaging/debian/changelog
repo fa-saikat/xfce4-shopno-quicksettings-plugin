@@ -1,3 +1,14 @@
+xfce4-shopno-quicksettings-plugin (0.5.0-1) unstable; urgency=medium
+
+  * Display tile for multi-monitor layouts: this monitor only, mirror, or
+    extend right or left. Layouts are applied through Xfce's display
+    settings, and each change can be kept or reverted within 15 seconds.
+  * Needs libnm 1.30 or newer, which the Ethernet tile already used.
+  * Recommends xfce4-settings, for display layouts.
+  * The description lists every tile.
+
+ -- FA Saikat <fahimabrar.saikat@gmail.com>  Mon, 21 Dec 2026 04:12:57 +0600
+
 xfce4-shopno-quicksettings-plugin (0.4.1-1) unstable; urgency=medium
 
   * On a vertical panel or a deskbar, the icons stack along the panel
