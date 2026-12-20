@@ -24,6 +24,10 @@
 > Shopno Quick Settings is young. It works, but expect rough edges, and please
 > [report them](https://github.com/fa-saikat/xfce4-shopno-quicksettings-plugin/issues/new/choose).
 
+> [!WARNING]
+> **This project is AI-assisted.** Most of the code was written by AI,
+> directed and tested by the author. See [About the code](#about-the-code).
+
 ## Why this exists
 
 I built it for [ShopnoOS](https://github.com/fa-saikat/shopno-os), next to
