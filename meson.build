@@ -33,7 +33,7 @@ x11 = dependency('x11')
 xrandr = dependency('xrandr', version: '>= 1.2')
 libm = meson.get_compiler('c').find_library('m', required: false)
 dbusmenu = dependency('dbusmenu-gtk3-0.4', version: '>= 16.04.0')
-libnm = dependency('libnm', version: '>= 1.24')
+libnm = dependency('libnm', version: '>= 1.30')
 libpulse_glib = dependency('libpulse-mainloop-glib', version: '>= 15.0')
 
 conf = configuration_data()
@@ -47,6 +47,13 @@ config_inc = include_directories('.')
 add_project_arguments(
   '-DG_LOG_DOMAIN="shopno-quicksettings"',
   '-Wno-unused-parameter',
+  # Warn about API newer than the minimum versions above
+  '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_70',
+  '-DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_70',
+  '-DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_24',
+  '-DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_3_24',
+  '-DNM_VERSION_MIN_REQUIRED=NM_VERSION_1_30',
+  '-DNM_VERSION_MAX_ALLOWED=NM_VERSION_1_30',
   language: 'c',
 )
 

@@ -147,7 +147,7 @@ Dependencies:
 |--------------------------------------------------|-----------------|
 | GTK                                              | 3.24            |
 | libxfce4panel, libxfce4ui, libxfce4util, xfconf  | 4.18            |
-| libnm                                            | 1.24            |
+| libnm                                            | 1.30            |
 | libpulse, libpulse-mainloop-glib                 | 15.0            |
 | libX11, libXrandr                                | any, RandR 1.2  |
 | libdbusmenu-gtk3                                 | 16.04           |
