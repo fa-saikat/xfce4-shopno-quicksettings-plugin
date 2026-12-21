@@ -21,6 +21,15 @@ shopno_qs_deps = [
   libm,
 ]
 
+shopno_qs_ibus_sources = []
+if ibus.found()
+  shopno_qs_deps += ibus
+  shopno_qs_ibus_sources = [
+    'shopno-qs-ibus.c',
+    'shopno-qs-input-method.c',
+  ]
+endif
+
 # Everything except the panel glue, shared with the preview tool
 shopno_qs_core = static_library(
   'shopno-qs-core',
@@ -57,7 +66,7 @@ shopno_qs_core = static_library(
     'shopno-qs-window.c',
     'shopno-qs-xembed.c',
     resources,
-  ],
+  ] + shopno_qs_ibus_sources,
   include_directories: config_inc,
   dependencies: shopno_qs_deps,
   gnu_symbol_visibility: 'hidden',

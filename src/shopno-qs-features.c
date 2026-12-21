@@ -28,6 +28,9 @@ shopno_qs_features_attach (ShopnoQsWindow *window)
   shopno_qs_dnd_attach (window);
   shopno_qs_night_light_attach (window);
   shopno_qs_display_attach (window);
+#ifdef HAVE_IBUS
+  shopno_qs_input_method_attach (window);
+#endif
 
   /* Sliders */
   shopno_qs_brightness_attach (window);

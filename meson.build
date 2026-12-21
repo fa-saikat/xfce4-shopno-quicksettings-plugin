@@ -35,11 +35,14 @@ libm = meson.get_compiler('c').find_library('m', required: false)
 dbusmenu = dependency('dbusmenu-gtk3-0.4', version: '>= 16.04.0')
 libnm = dependency('libnm', version: '>= 1.30')
 libpulse_glib = dependency('libpulse-mainloop-glib', version: '>= 15.0')
+# The input method indicator and tile; without IBus the plugin has neither
+ibus = dependency('ibus-1.0', version: '>= 1.5.22', required: get_option('ibus'))
 
 conf = configuration_data()
 conf.set_quoted('GETTEXT_PACKAGE', gettext_package)
 conf.set_quoted('PACKAGE_LOCALE_DIR', localedir)
 conf.set_quoted('PACKAGE_VERSION', meson.project_version())
+conf.set('HAVE_IBUS', ibus.found())
 configure_file(output: 'config.h', configuration: conf)
 
 config_inc = include_directories('.')

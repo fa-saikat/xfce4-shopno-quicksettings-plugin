@@ -25,6 +25,7 @@ enum
   PROP_HIDDEN_TILES,
   PROP_TRAY_PINNED,
   PROP_TRAY_HIDDEN,
+  PROP_IBUS_PREFERRED,
   N_PROPERTIES
 };
 
@@ -38,6 +39,8 @@ struct _ShopnoQsSettings
   gchar  **hidden_tiles;
   gchar  **tray_pinned;
   gchar  **tray_hidden;
+  gchar  **ibus_preferred;
+  gboolean ibus_preferred_chosen;
 };
 
 /* Tray apps that show what the plugin shows already */
@@ -85,6 +88,10 @@ shopno_qs_settings_get_property (GObject    *object,
 
     case PROP_TRAY_HIDDEN:
       g_value_set_boxed (value, self->tray_hidden);
+      break;
+
+    case PROP_IBUS_PREFERRED:
+      g_value_set_boxed (value, self->ibus_preferred);
       break;
 
     default:
@@ -159,6 +166,16 @@ shopno_qs_settings_set_property (GObject      *object,
       g_object_notify_by_pspec (object, pspec);
       break;
 
+    case PROP_IBUS_PREFERRED:
+      old = self->ibus_preferred;
+      self->ibus_preferred = g_value_dup_boxed (value);
+      g_strfreev (old);
+      if (self->ibus_preferred == NULL)
+        self->ibus_preferred = g_new0 (gchar *, 1);
+      self->ibus_preferred_chosen = TRUE;
+      g_object_notify_by_pspec (object, pspec);
+      break;
+
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -173,6 +190,7 @@ shopno_qs_settings_finalize (GObject *object)
   g_strfreev (SHOPNO_QS_SETTINGS (object)->hidden_tiles);
   g_strfreev (SHOPNO_QS_SETTINGS (object)->tray_pinned);
   g_strfreev (SHOPNO_QS_SETTINGS (object)->tray_hidden);
+  g_strfreev (SHOPNO_QS_SETTINGS (object)->ibus_preferred);
 
   G_OBJECT_CLASS (shopno_qs_settings_parent_class)->finalize (object);
 }
@@ -215,6 +233,12 @@ shopno_qs_settings_class_init (ShopnoQsSettingsClass *klass)
     g_param_spec_boxed ("tray-hidden", NULL, NULL, G_TYPE_STRV,
                         G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
+  /* Saved once chosen; until then, with exactly two input methods, the
+   * indicator switches between them */
+  properties[PROP_IBUS_PREFERRED] =
+    g_param_spec_boxed ("ibus-preferred", NULL, NULL, G_TYPE_STRV,
+                        G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+
   g_object_class_install_properties (gobject_class, N_PROPERTIES, properties);
 }
 
@@ -227,6 +251,7 @@ shopno_qs_settings_init (ShopnoQsSettings *self)
   self->hidden_tiles = g_new0 (gchar *, 1);
   self->tray_pinned = g_new0 (gchar *, 1);
   self->tray_hidden = g_strdupv ((gchar **) default_tray_hidden);
+  self->ibus_preferred = g_new0 (gchar *, 1);
 }
 
 
@@ -375,4 +400,36 @@ shopno_qs_settings_set_tray_hidden (ShopnoQsSettings *settings,
   g_return_if_fail (id != NULL);
 
   shopno_qs_settings_set_in_list (settings, "tray-hidden", settings->tray_hidden, id, hidden);
+}
+
+
+
+const gchar * const *
+shopno_qs_settings_get_ibus_preferred (ShopnoQsSettings *settings)
+{
+  g_return_val_if_fail (SHOPNO_IS_QS_SETTINGS (settings), NULL);
+
+  return (const gchar * const *) settings->ibus_preferred;
+}
+
+
+
+gboolean
+shopno_qs_settings_get_ibus_preferred_chosen (ShopnoQsSettings *settings)
+{
+  g_return_val_if_fail (SHOPNO_IS_QS_SETTINGS (settings), FALSE);
+
+  return settings->ibus_preferred_chosen;
+}
+
+
+
+void
+shopno_qs_settings_set_ibus_preferred (ShopnoQsSettings    *settings,
+                                       const gchar * const *preferred)
+{
+  g_return_if_fail (SHOPNO_IS_QS_SETTINGS (settings));
+  g_return_if_fail (preferred != NULL);
+
+  g_object_set (settings, "ibus-preferred", preferred, NULL);
 }

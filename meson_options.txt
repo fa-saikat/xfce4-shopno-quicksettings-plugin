@@ -4,3 +4,10 @@ option(
   value: false,
   description: 'Build shopno-quicksettings-preview, which opens the flyout outside the panel for development',
 )
+
+option(
+  'ibus',
+  type: 'feature',
+  value: 'auto',
+  description: 'IBus input method indicator and tile',
+)
