@@ -41,6 +41,9 @@ tiles[] =
   { SHOPNO_QS_TILE_DND, N_("_Do not disturb") },
   { SHOPNO_QS_TILE_NIGHT_LIGHT, N_("_Night light") },
   { SHOPNO_QS_TILE_DISPLAY, N_("Dis_play") },
+#ifdef HAVE_IBUS
+  { SHOPNO_QS_TILE_INPUT_METHOD, N_("_Input method") },
+#endif
 };
 
 

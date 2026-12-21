@@ -20,6 +20,9 @@
 #include <xfconf/xfconf.h>
 
 #include "shopno-qs-dialog.h"
+#ifdef HAVE_IBUS
+#include "shopno-qs-ibus.h"
+#endif
 #include "shopno-qs-settings.h"
 #include "shopno-qs-status.h"
 #include "shopno-qs-overflow.h"
@@ -57,6 +60,13 @@ struct _ShopnoQsPlugin
   GtkWidget        *overflow_arrow;
   GtkWidget        *overflow;
   GtkWidget        *window;
+
+#ifdef HAVE_IBUS
+  /* The current input method, switching between the two preferred */
+  ShopnoQsIBus     *ibus;
+  GtkWidget        *ibus_button;
+  GtkWidget        *ibus_label;
+#endif
 };
 
 /* Resident: the module registers GResources, static GTypes, and a
@@ -160,6 +170,9 @@ shopno_qs_plugin_load_settings (ShopnoQsPlugin *self)
                     G_CALLBACK (shopno_qs_plugin_save_list), self);
   shopno_qs_plugin_load_list (self, "tray-hidden");
   g_signal_connect (self->settings, "notify::tray-hidden",
+                    G_CALLBACK (shopno_qs_plugin_save_list), self);
+  shopno_qs_plugin_load_list (self, "ibus-preferred");
+  g_signal_connect (self->settings, "notify::ibus-preferred",
                     G_CALLBACK (shopno_qs_plugin_save_list), self);
 }
 
@@ -452,6 +465,55 @@ shopno_qs_plugin_overflow_toggled (ShopnoQsPlugin *self)
 
 
 
+#ifdef HAVE_IBUS
+/*
+ * Input method indicator
+ */
+
+/* Shown only once two input methods are picked: a click switches
+ * between them, like the language button on the Windows taskbar */
+static void
+shopno_qs_plugin_ibus_update (ShopnoQsPlugin *self)
+{
+  const ShopnoQsIBusEngine *current = shopno_qs_ibus_get_current_engine (self->ibus);
+  const ShopnoQsIBusEngine *next;
+  gchar                   **preferred;
+  gchar                    *tooltip;
+
+  preferred = shopno_qs_ibus_get_preferred (self->ibus, self->settings);
+
+  if (current == NULL || g_strv_length (preferred) != 2)
+    {
+      gtk_widget_hide (self->ibus_button);
+      g_strfreev (preferred);
+      return;
+    }
+
+  next = shopno_qs_ibus_lookup (self->ibus, g_strcmp0 (current->name, preferred[0]) == 0
+                                            ? preferred[1] : preferred[0]);
+
+  gtk_label_set_text (GTK_LABEL (self->ibus_label), current->symbol);
+  /* Translators: the current input method, then the one a click
+   * switches to, such as "English (US)" and "Avro Phonetic" */
+  tooltip = g_strdup_printf (_("%s\nClick to switch to %s"), current->longname, next->longname);
+  gtk_widget_set_tooltip_text (self->ibus_button, tooltip);
+  gtk_widget_show (self->ibus_button);
+
+  g_free (tooltip);
+  g_strfreev (preferred);
+}
+
+
+
+static void
+shopno_qs_plugin_ibus_clicked (ShopnoQsPlugin *self)
+{
+  shopno_qs_ibus_switch (self->ibus, self->settings);
+}
+#endif
+
+
+
 /*
  * XfcePanelPlugin
  */
@@ -488,6 +550,11 @@ shopno_qs_plugin_free_data (XfcePanelPlugin *plugin)
 
   g_signal_handlers_disconnect_by_data (self->overflow, self);
   gtk_widget_destroy (self->overflow);
+
+#ifdef HAVE_IBUS
+  g_signal_handlers_disconnect_by_data (self->ibus, self);
+  g_clear_object (&self->ibus);
+#endif
 
   g_signal_handlers_disconnect_by_data (self->settings, self);
   if (self->channel != NULL)
@@ -657,6 +724,19 @@ shopno_qs_plugin_init (ShopnoQsPlugin *self)
                             G_CALLBACK (shopno_qs_plugin_overflow_changed), self);
   g_signal_connect_swapped (self->overflow, "hide",
                             G_CALLBACK (shopno_qs_plugin_overflow_hidden), self);
+
+#ifdef HAVE_IBUS
+  /* The input method, left of the network icon, as on Windows */
+  self->ibus_button = xfce_panel_create_button ();
+  gtk_style_context_add_class (gtk_widget_get_style_context (self->ibus_button), "shopno-qs-input-method-button");
+  g_signal_connect_swapped (self->ibus_button, "clicked",
+                            G_CALLBACK (shopno_qs_plugin_ibus_clicked), self);
+  xfce_panel_plugin_add_action_widget (XFCE_PANEL_PLUGIN (self), self->ibus_button);
+  self->ibus_label = gtk_label_new (NULL);
+  gtk_container_add (GTK_CONTAINER (self->ibus_button), self->ibus_label);
+  gtk_box_pack_start (GTK_BOX (self->box), self->ibus_button, FALSE, FALSE, 0);
+#endif
+
   gtk_box_pack_start (GTK_BOX (self->box), self->button, FALSE, FALSE, 0);
 
   /* Network, volume and battery, like the Windows 11 taskbar */
@@ -666,4 +746,14 @@ shopno_qs_plugin_init (ShopnoQsPlugin *self)
   gtk_widget_show_all (self->box);
   gtk_widget_set_no_show_all (self->overflow_button, TRUE);
   shopno_qs_plugin_overflow_changed (self);
+
+#ifdef HAVE_IBUS
+  gtk_widget_set_no_show_all (self->ibus_button, TRUE);
+  self->ibus = shopno_qs_ibus_get_default ();
+  g_signal_connect_swapped (self->ibus, "changed",
+                            G_CALLBACK (shopno_qs_plugin_ibus_update), self);
+  g_signal_connect_swapped (self->settings, "notify::ibus-preferred",
+                            G_CALLBACK (shopno_qs_plugin_ibus_update), self);
+  shopno_qs_plugin_ibus_update (self);
+#endif
 }

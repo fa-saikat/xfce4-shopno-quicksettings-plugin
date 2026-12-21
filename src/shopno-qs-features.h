@@ -27,6 +27,7 @@ G_BEGIN_DECLS
 #define SHOPNO_QS_TILE_DND          "focus-assist"
 #define SHOPNO_QS_TILE_NIGHT_LIGHT  "night-light"
 #define SHOPNO_QS_TILE_DISPLAY      "display"
+#define SHOPNO_QS_TILE_INPUT_METHOD "input-method"
 
 /* Each feature adds its tiles, sliders, pages and footer items to the
  * window, and lives as long as the window */
@@ -36,6 +37,9 @@ void shopno_qs_bluetooth_attach (ShopnoQsWindow *window);
 void shopno_qs_dnd_attach       (ShopnoQsWindow *window);
 void shopno_qs_night_light_attach (ShopnoQsWindow *window);
 void shopno_qs_display_attach   (ShopnoQsWindow *window);
+#ifdef HAVE_IBUS
+void shopno_qs_input_method_attach (ShopnoQsWindow *window);
+#endif
 void shopno_qs_brightness_attach (ShopnoQsWindow *window);
 void shopno_qs_volume_attach    (ShopnoQsWindow *window);
 void shopno_qs_footer_attach    (ShopnoQsWindow *window);

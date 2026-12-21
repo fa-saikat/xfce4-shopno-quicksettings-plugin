@@ -59,6 +59,13 @@ void              shopno_qs_settings_set_tray_hidden (ShopnoQsSettings *settings
                                                       const gchar      *id,
                                                       gboolean          hidden);
 
+/* The IBus input methods the panel indicator switches between, by
+ * engine name. Not chosen until first set, so a default can apply. */
+const gchar * const *shopno_qs_settings_get_ibus_preferred        (ShopnoQsSettings    *settings);
+gboolean             shopno_qs_settings_get_ibus_preferred_chosen (ShopnoQsSettings    *settings);
+void                 shopno_qs_settings_set_ibus_preferred        (ShopnoQsSettings    *settings,
+                                                                   const gchar * const *preferred);
+
 G_END_DECLS
 
 #endif /* !__SHOPNO_QS_SETTINGS_H__ */

@@ -7,6 +7,7 @@ src/shopno-qs-display.c
 src/shopno-qs-dnd.c
 src/shopno-qs-ethernet.c
 src/shopno-qs-footer.c
+src/shopno-qs-input-method.c
 src/shopno-qs-night-light.c
 src/shopno-qs-overflow.c
 src/shopno-qs-plugin.c
