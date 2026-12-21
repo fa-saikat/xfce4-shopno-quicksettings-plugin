@@ -15,8 +15,7 @@
 /*
  * IBus input methods: the ones the user added in IBus Preferences, the
  * current one, and switching between them, for the panel indicator and
- * the flyout tile. IBus applies the keyboard layout of an xkb: engine
- * itself, so switching is all the plugin has to do.
+ * the flyout tile.
  */
 
 #include "config.h"
@@ -27,9 +26,10 @@
 
 #include "shopno-qs-ibus.h"
 
-/* IBus Preferences keeps the added input methods here */
-#define GENERAL_SCHEMA  "org.freedesktop.ibus.general"
-#define PRELOAD_KEY     "preload-engines"
+/* IBus Preferences keeps its settings here */
+#define GENERAL_SCHEMA      "org.freedesktop.ibus.general"
+#define PRELOAD_KEY         "preload-engines"
+#define SYSTEM_LAYOUT_KEY   "use-system-keyboard-layout"
 
 /* At most this many input methods to switch between, as on Windows */
 #define N_PREFERRED 2
@@ -46,12 +46,13 @@ struct _ShopnoQsIBus
 
   IBusBus      *bus;
   GSettings    *general;
+  gboolean      has_system_layout_key;
 
   /* Per connection, cancelled when ibus-daemon goes away */
   GCancellable *cancellable;
 
-  /* Every installed engine, by name; filled once per connection */
-  GHashTable   *all;
+  /* The list has come in on this connection */
+  gboolean      listed;
 
   /* ShopnoQsIBusEngine, in the order of IBus Preferences */
   GPtrArray    *engines;
@@ -77,25 +78,63 @@ shopno_qs_ibus_engine_free (gpointer data)
   g_free (engine->longname);
   g_free (engine->language);
   g_free (engine->symbol);
+  g_free (engine->layout);
+  g_free (engine->layout_variant);
+  g_free (engine->layout_option);
   g_free (engine);
 }
 
 
 
 static ShopnoQsIBusEngine *
+shopno_qs_ibus_engine_copy (const ShopnoQsIBusEngine *engine)
+{
+  ShopnoQsIBusEngine *copy = g_new0 (ShopnoQsIBusEngine, 1);
+
+  copy->name = g_strdup (engine->name);
+  copy->longname = g_strdup (engine->longname);
+  copy->language = g_strdup (engine->language);
+  copy->symbol = g_strdup (engine->symbol);
+  copy->layout = g_strdup (engine->layout);
+  copy->layout_variant = g_strdup (engine->layout_variant);
+  copy->layout_option = g_strdup (engine->layout_option);
+
+  return copy;
+}
+
+
+
+/* The first two characters, in capitals; not bytes, so that a name
+ * in another script is not cut in the middle of a character */
+static gchar *
+shopno_qs_ibus_symbol_from (const gchar *text)
+{
+  gchar *start = g_utf8_substring (text, 0, 2);
+  gchar *symbol = g_utf8_strup (start, -1);
+
+  g_free (start);
+
+  return symbol;
+}
+
+
+
+/* NULL for an engine without a name, which cannot be switched to */
+static ShopnoQsIBusEngine *
 shopno_qs_ibus_engine_new (IBusEngineDesc *desc)
 {
-  ShopnoQsIBusEngine *engine = g_new0 (ShopnoQsIBusEngine, 1);
+  ShopnoQsIBusEngine *engine;
+  const gchar        *name = ibus_engine_desc_get_name (desc);
+  const gchar        *longname = ibus_engine_desc_get_longname (desc);
   const gchar        *symbol = ibus_engine_desc_get_symbol (desc);
   const gchar        *language = ibus_engine_desc_get_language (desc);
 
-  engine->name = g_strdup (ibus_engine_desc_get_name (desc));
-  engine->longname = g_strdup (ibus_engine_desc_get_longname (desc));
-  if (engine->longname == NULL || *engine->longname == '\0')
-    {
-      g_free (engine->longname);
-      engine->longname = g_strdup (engine->name);
-    }
+  if (name == NULL || *name == '\0')
+    return NULL;
+
+  engine = g_new0 (ShopnoQsIBusEngine, 1);
+  engine->name = g_strdup (name);
+  engine->longname = g_strdup (longname != NULL && *longname != '\0' ? longname : name);
 
   if (language != NULL && *language != '\0' && g_strcmp0 (language, "other") != 0)
     engine->language = ibus_get_language_name (language);
@@ -104,9 +143,13 @@ shopno_qs_ibus_engine_new (IBusEngineDesc *desc)
   if (symbol != NULL && *symbol != '\0')
     engine->symbol = g_strdup (symbol);
   else if (engine->language != NULL)
-    engine->symbol = g_utf8_strup (language, MIN (strlen (language), 2));
+    engine->symbol = shopno_qs_ibus_symbol_from (language);
   else
-    engine->symbol = g_utf8_strup (engine->longname, MIN (strlen (engine->longname), 2));
+    engine->symbol = shopno_qs_ibus_symbol_from (engine->longname);
+
+  engine->layout = g_strdup (ibus_engine_desc_get_layout (desc));
+  engine->layout_variant = g_strdup (ibus_engine_desc_get_layout_variant (desc));
+  engine->layout_option = g_strdup (ibus_engine_desc_get_layout_option (desc));
 
   return engine;
 }
@@ -114,43 +157,69 @@ shopno_qs_ibus_engine_new (IBusEngineDesc *desc)
 
 
 static void
-shopno_qs_ibus_changed (ShopnoQsIBus *self)
+shopno_qs_ibus_global_engine_got (GObject      *source,
+                                  GAsyncResult *result,
+                                  gpointer      data)
 {
-  IBusEngineDesc *desc = NULL;
+  ShopnoQsIBus             *self;
+  IBusEngineDesc           *desc;
+  GError                   *error = NULL;
+  const ShopnoQsIBusEngine *engine;
 
-  g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
-  if (self->all != NULL && self->current != NULL)
-    desc = g_hash_table_lookup (self->all, self->current);
-  if (desc != NULL)
-    self->current_engine = shopno_qs_ibus_engine_new (desc);
+  desc = ibus_bus_get_global_engine_async_finish (IBUS_BUS (source), result, &error);
+  if (error != NULL)
+    {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_warning ("Failed to get the current IBus input method: %s", error->message);
+      g_error_free (error);
+      return;
+    }
+  if (desc == NULL)
+    return;
 
-  g_signal_emit (self, signals[CHANGED], 0);
+  self = SHOPNO_QS_IBUS (data);
+
+  /* Documented as not ours, but IBus hands over a new floating object */
+  g_object_ref_sink (desc);
+  if (ibus_engine_desc_get_name (desc) != NULL)
+    {
+      g_free (self->current);
+      self->current = g_strdup (ibus_engine_desc_get_name (desc));
+
+      g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
+      engine = shopno_qs_ibus_lookup (self, self->current);
+      self->current_engine = engine != NULL ? shopno_qs_ibus_engine_copy (engine)
+                                            : shopno_qs_ibus_engine_new (desc);
+
+      g_signal_emit (self, signals[CHANGED], 0);
+    }
+  g_object_unref (desc);
 }
 
 
 
-/* The added input methods, as IBus Preferences lists them */
+/* Keeps the details of the current input method up to date; for one
+ * that is not in the list, asks IBus for them */
 static void
-shopno_qs_ibus_update_engines (ShopnoQsIBus *self)
+shopno_qs_ibus_update_current (ShopnoQsIBus *self)
 {
-  gchar **names;
+  const ShopnoQsIBusEngine *engine = shopno_qs_ibus_lookup (self, self->current);
 
-  g_ptr_array_set_size (self->engines, 0);
-
-  if (self->all != NULL && self->general != NULL)
+  if (engine != NULL)
     {
-      names = g_settings_get_strv (self->general, PRELOAD_KEY);
-      for (guint i = 0; names[i] != NULL; i++)
-        {
-          IBusEngineDesc *desc = g_hash_table_lookup (self->all, names[i]);
-
-          if (desc != NULL && shopno_qs_ibus_lookup (self, names[i]) == NULL)
-            g_ptr_array_add (self->engines, shopno_qs_ibus_engine_new (desc));
-        }
-      g_strfreev (names);
+      g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
+      self->current_engine = shopno_qs_ibus_engine_copy (engine);
+    }
+  else if (self->current_engine == NULL
+           || g_strcmp0 (self->current_engine->name, self->current) != 0)
+    {
+      g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
+      if (self->current != NULL && self->cancellable != NULL)
+        ibus_bus_get_global_engine_async (self->bus, -1, self->cancellable,
+                                          shopno_qs_ibus_global_engine_got, self);
     }
 
-  shopno_qs_ibus_changed (self);
+  g_signal_emit (self, signals[CHANGED], 0);
 }
 
 
@@ -163,6 +232,8 @@ shopno_qs_ibus_engines_listed (GObject      *source,
   ShopnoQsIBus *self;
   GError       *error = NULL;
   GList        *list;
+  GHashTable   *installed;
+  gchar       **names;
 
   list = ibus_bus_list_engines_async_finish (IBUS_BUS (source), result, &error);
   if (error != NULL)
@@ -175,55 +246,42 @@ shopno_qs_ibus_engines_listed (GObject      *source,
 
   self = SHOPNO_QS_IBUS (data);
 
-  g_clear_pointer (&self->all, g_hash_table_unref);
-  self->all = g_hash_table_new_full (g_str_hash, g_str_equal, NULL, g_object_unref);
+  /* Every installed engine comes, nearly a thousand with the keyboard
+   * layouts; keep only the ones added in IBus Preferences */
+  installed = g_hash_table_new (g_str_hash, g_str_equal);
   for (GList *l = list; l != NULL; l = l->next)
-    g_hash_table_replace (self->all, (gpointer) ibus_engine_desc_get_name (l->data), l->data);
-  g_list_free (list);
+    if (ibus_engine_desc_get_name (l->data) != NULL)
+      g_hash_table_replace (installed, (gpointer) ibus_engine_desc_get_name (l->data), l->data);
 
-  shopno_qs_ibus_update_engines (self);
+  g_ptr_array_set_size (self->engines, 0);
+  names = self->general != NULL ? g_settings_get_strv (self->general, PRELOAD_KEY) : NULL;
+  for (guint i = 0; names != NULL && names[i] != NULL; i++)
+    {
+      IBusEngineDesc     *desc = g_hash_table_lookup (installed, names[i]);
+      ShopnoQsIBusEngine *engine;
+
+      if (desc != NULL && shopno_qs_ibus_lookup (self, names[i]) == NULL
+          && (engine = shopno_qs_ibus_engine_new (desc)) != NULL)
+        g_ptr_array_add (self->engines, engine);
+    }
+  g_strfreev (names);
+
+  g_hash_table_unref (installed);
+  g_list_free_full (list, g_object_unref);
+
+  self->listed = TRUE;
+  shopno_qs_ibus_update_current (self);
 }
 
 
 
+/* The added input methods changed in IBus Preferences */
 static void
-shopno_qs_ibus_set_current_name (ShopnoQsIBus *self,
-                                 const gchar  *name)
+shopno_qs_ibus_list_engines (ShopnoQsIBus *self)
 {
-  if (g_strcmp0 (self->current, name) == 0)
-    return;
-
-  g_free (self->current);
-  self->current = g_strdup (name);
-  shopno_qs_ibus_changed (self);
-}
-
-
-
-static void
-shopno_qs_ibus_global_engine_got (GObject      *source,
-                                  GAsyncResult *result,
-                                  gpointer      data)
-{
-  IBusEngineDesc *desc;
-  GError         *error = NULL;
-
-  desc = ibus_bus_get_global_engine_async_finish (IBUS_BUS (source), result, &error);
-  if (error != NULL)
-    {
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to get the current IBus input method: %s", error->message);
-      g_error_free (error);
-      return;
-    }
-
-  /* Documented as not ours, but IBus hands over a new floating object */
-  if (desc != NULL)
-    {
-      g_object_ref_sink (desc);
-      shopno_qs_ibus_set_current_name (SHOPNO_QS_IBUS (data), ibus_engine_desc_get_name (desc));
-      g_object_unref (desc);
-    }
+  if (self->cancellable != NULL)
+    ibus_bus_list_engines_async (self->bus, -1, self->cancellable,
+                                 shopno_qs_ibus_engines_listed, self);
 }
 
 
@@ -233,7 +291,12 @@ shopno_qs_ibus_global_engine_changed (IBusBus      *bus,
                                       const gchar  *name,
                                       ShopnoQsIBus *self)
 {
-  shopno_qs_ibus_set_current_name (self, name);
+  if (g_strcmp0 (self->current, name) == 0)
+    return;
+
+  g_free (self->current);
+  self->current = g_strdup (name);
+  shopno_qs_ibus_update_current (self);
 }
 
 
@@ -244,9 +307,9 @@ shopno_qs_ibus_connected (ShopnoQsIBus *self)
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   self->cancellable = g_cancellable_new ();
+  self->listed = FALSE;
 
-  ibus_bus_list_engines_async (self->bus, -1, self->cancellable,
-                               shopno_qs_ibus_engines_listed, self);
+  shopno_qs_ibus_list_engines (self);
   ibus_bus_get_global_engine_async (self->bus, -1, self->cancellable,
                                     shopno_qs_ibus_global_engine_got, self);
 }
@@ -258,10 +321,13 @@ shopno_qs_ibus_disconnected (ShopnoQsIBus *self)
 {
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
-  g_clear_pointer (&self->all, g_hash_table_unref);
-  g_clear_pointer (&self->current, g_free);
+  self->listed = FALSE;
 
-  shopno_qs_ibus_update_engines (self);
+  g_ptr_array_set_size (self->engines, 0);
+  g_clear_pointer (&self->current, g_free);
+  g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
+
+  g_signal_emit (self, signals[CHANGED], 0);
 }
 
 
@@ -283,7 +349,6 @@ shopno_qs_ibus_finalize (GObject *object)
   g_signal_handlers_disconnect_by_data (self->bus, self);
   g_object_unref (self->bus);
 
-  g_clear_pointer (&self->all, g_hash_table_unref);
   g_ptr_array_unref (self->engines);
   g_free (self->current);
   g_clear_pointer (&self->current_engine, shopno_qs_ibus_engine_free);
@@ -321,8 +386,9 @@ shopno_qs_ibus_init (ShopnoQsIBus *self)
   if (schema != NULL)
     {
       self->general = g_settings_new (GENERAL_SCHEMA);
+      self->has_system_layout_key = g_settings_schema_has_key (schema, SYSTEM_LAYOUT_KEY);
       g_signal_connect_swapped (self->general, "changed::" PRELOAD_KEY,
-                                G_CALLBACK (shopno_qs_ibus_update_engines), self);
+                                G_CALLBACK (shopno_qs_ibus_list_engines), self);
       g_settings_schema_unref (schema);
     }
 
@@ -363,7 +429,7 @@ shopno_qs_ibus_is_connected (ShopnoQsIBus *ibus)
 {
   g_return_val_if_fail (SHOPNO_IS_QS_IBUS (ibus), FALSE);
 
-  return ibus->all != NULL && ibus_bus_is_connected (ibus->bus);
+  return ibus->listed && ibus_bus_is_connected (ibus->bus);
 }
 
 
@@ -409,16 +475,6 @@ shopno_qs_ibus_lookup (ShopnoQsIBus *ibus,
 
 
 
-const gchar *
-shopno_qs_ibus_get_current (ShopnoQsIBus *ibus)
-{
-  g_return_val_if_fail (SHOPNO_IS_QS_IBUS (ibus), NULL);
-
-  return ibus->current;
-}
-
-
-
 const ShopnoQsIBusEngine *
 shopno_qs_ibus_get_current_engine (ShopnoQsIBus *ibus)
 {
@@ -429,11 +485,65 @@ shopno_qs_ibus_get_current_engine (ShopnoQsIBus *ibus)
 
 
 
+static gboolean
+shopno_qs_ibus_is_set (const gchar *value)
+{
+  return value != NULL && *value != '\0' && strcmp (value, "default") != 0;
+}
+
+
+
+/* IBus leaves the keyboard layout alone when another program switches
+ * the input method; its own switcher and `ibus engine` then run
+ * setxkbmap with the engine's layout, so the plugin does the same.
+ * NULL when there is nothing to run. */
+static gchar **
+shopno_qs_ibus_setxkbmap_argv (ShopnoQsIBus             *self,
+                               const ShopnoQsIBusEngine *engine)
+{
+  GPtrArray *argv;
+
+  if (engine == NULL
+      || (self->has_system_layout_key && g_settings_get_boolean (self->general, SYSTEM_LAYOUT_KEY)))
+    return NULL;
+
+  argv = g_ptr_array_new ();
+  g_ptr_array_add (argv, g_strdup ("setxkbmap"));
+  if (shopno_qs_ibus_is_set (engine->layout))
+    {
+      g_ptr_array_add (argv, g_strdup ("-layout"));
+      g_ptr_array_add (argv, g_strdup (engine->layout));
+    }
+  if (shopno_qs_ibus_is_set (engine->layout_variant))
+    {
+      g_ptr_array_add (argv, g_strdup ("-variant"));
+      g_ptr_array_add (argv, g_strdup (engine->layout_variant));
+    }
+  /* Added to the user's own options, which `ibus engine` would clear */
+  if (shopno_qs_ibus_is_set (engine->layout_option))
+    {
+      g_ptr_array_add (argv, g_strdup ("-option"));
+      g_ptr_array_add (argv, g_strdup (engine->layout_option));
+    }
+  g_ptr_array_add (argv, NULL);
+
+  if (argv->len == 2)
+    {
+      g_ptr_array_free (argv, TRUE);
+      return NULL;
+    }
+
+  return (gchar **) g_ptr_array_free (argv, FALSE);
+}
+
+
+
 static void
 shopno_qs_ibus_global_engine_set (GObject      *source,
                                   GAsyncResult *result,
                                   gpointer      data)
 {
+  gchar **argv = data;
   GError *error = NULL;
 
   if (!ibus_bus_set_global_engine_async_finish (IBUS_BUS (source), result, &error))
@@ -442,6 +552,14 @@ shopno_qs_ibus_global_engine_set (GObject      *source,
         g_warning ("Failed to switch the IBus input method: %s", error->message);
       g_error_free (error);
     }
+  else if (argv != NULL
+           && !g_spawn_async (NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &error))
+    {
+      g_warning ("Failed to set the keyboard layout: %s", error->message);
+      g_error_free (error);
+    }
+
+  g_strfreev (argv);
 }
 
 
@@ -458,7 +576,8 @@ shopno_qs_ibus_set_current (ShopnoQsIBus *ibus,
 
   /* The indicator and tile follow once IBus reports the change */
   ibus_bus_set_global_engine_async (ibus->bus, name, -1, ibus->cancellable,
-                                    shopno_qs_ibus_global_engine_set, NULL);
+                                    shopno_qs_ibus_global_engine_set,
+                                    shopno_qs_ibus_setxkbmap_argv (ibus, shopno_qs_ibus_lookup (ibus, name)));
 }
 
 
@@ -485,7 +604,7 @@ shopno_qs_ibus_get_preferred (ShopnoQsIBus     *ibus,
       chosen = shopno_qs_settings_get_ibus_preferred (settings);
       for (guint i = 0; chosen[i] != NULL && preferred->len < N_PREFERRED; i++)
         if (shopno_qs_ibus_lookup (ibus, chosen[i]) != NULL
-            && !g_strv_contains ((const gchar * const *) preferred->pdata, chosen[i]))
+            && !g_ptr_array_find_with_equal_func (preferred, chosen[i], g_str_equal, NULL))
           g_ptr_array_add (preferred, g_strdup (chosen[i]));
     }
 
@@ -550,6 +669,27 @@ shopno_qs_ibus_set_preferred (ShopnoQsIBus     *ibus,
 
   g_ptr_array_free (list, TRUE);
   g_strfreev (current);
+}
+
+
+
+void
+shopno_qs_ibus_keep_preferred (ShopnoQsIBus     *ibus,
+                               ShopnoQsSettings *settings)
+{
+  gchar **preferred;
+
+  g_return_if_fail (SHOPNO_IS_QS_IBUS (ibus));
+  g_return_if_fail (SHOPNO_IS_QS_SETTINGS (settings));
+
+  if (!shopno_qs_ibus_is_connected (ibus)
+      || shopno_qs_settings_get_ibus_preferred_chosen (settings)
+      || ibus->engines->len != N_PREFERRED)
+    return;
+
+  preferred = shopno_qs_ibus_get_preferred (ibus, settings);
+  shopno_qs_settings_set_ibus_preferred (settings, (const gchar * const *) preferred);
+  g_strfreev (preferred);
 }
 
 

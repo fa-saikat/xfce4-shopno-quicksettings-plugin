@@ -1,5 +1,5 @@
 Name:           xfce4-shopno-quicksettings-plugin
-Version:        0.5.0
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Windows 11 style quick settings for the Xfce panel
 
@@ -29,10 +29,12 @@ BuildRequires:  pkgconfig(xrandr)
 Requires:       xfce4-panel
 Recommends:     NetworkManager
 Recommends:     bluez
+Recommends:     setxkbmap
 Recommends:     upower
 Recommends:     xfce4-notifyd
 Recommends:     xfce4-settings
 Suggests:       blueman
+Suggests:       ibus
 Suggests:       nm-connection-editor
 Suggests:       pavucontrol
 Suggests:       picom
@@ -42,9 +44,10 @@ Suggests:       xfce4-power-manager
 Shopno Quick Settings is a panel plugin for Xfce modelled on the Windows 11
 quick settings flyout.
 
-It has tiles for Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light and
-multi-monitor layouts, sliders for screen brightness and volume, the battery
-level, and network, volume and battery icons on the panel button. It also
+It has tiles for Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light,
+multi-monitor layouts and IBus input methods, sliders for screen brightness
+and volume, the battery level, and network, volume and battery icons on the
+panel button, with an indicator to switch between two input methods. It also
 shows other apps' tray icons (StatusNotifierItem), with an overflow flyout
 for hidden ones, and replaces Xfce's System Tray plugin. It talks to
 NetworkManager, BlueZ, PulseAudio or PipeWire, UPower and logind directly,
@@ -73,6 +76,15 @@ and icon theme.
 %{_prefix}/lib/modules-load.d/shopno-quicksettings-i2c.conf
 
 %changelog
+* Mon Dec 21 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.6.0-1
+- Input method tile and panel button for IBus: the button shows the
+  current input method and switches between two picked on the tile's
+  page, and the keyboard layout follows the input method
+- Builds with libibus 1.5.22 or newer
+- Recommends setxkbmap, for the keyboard layouts of input methods, and
+  suggests ibus
+- The description mentions input methods
+
 * Mon Dec 21 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.5.0-1
 - Display tile for multi-monitor layouts: this monitor only, mirror, or
   extend right or left, applied through Xfce's display settings, with 15

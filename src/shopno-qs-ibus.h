@@ -31,6 +31,11 @@ typedef struct
   gchar *longname;  /* "English (US)" */
   gchar *language;  /* "English", or NULL */
   gchar *symbol;    /* Short text for the panel, such as "EN" */
+
+  /* The XKB layout it types with; NULL, empty or "default" if unset */
+  gchar *layout;          /* "bd" */
+  gchar *layout_variant;  /* "probhat" */
+  gchar *layout_option;
 }
 ShopnoQsIBusEngine;
 
@@ -49,8 +54,6 @@ const ShopnoQsIBusEngine *shopno_qs_ibus_get_engine   (ShopnoQsIBus *ibus,
 const ShopnoQsIBusEngine *shopno_qs_ibus_lookup       (ShopnoQsIBus *ibus,
                                                        const gchar  *name);
 
-/* The current input method's name, or NULL */
-const gchar              *shopno_qs_ibus_get_current  (ShopnoQsIBus *ibus);
 /* Details of the current one, also when it is not in the list, or
  * NULL before IBus has said */
 const ShopnoQsIBusEngine *shopno_qs_ibus_get_current_engine (ShopnoQsIBus *ibus);
@@ -69,6 +72,11 @@ void                      shopno_qs_ibus_set_preferred (ShopnoQsIBus     *ibus,
                                                         ShopnoQsSettings *settings,
                                                         const gchar      *name,
                                                         gboolean          preferred);
+
+/* With exactly two input methods and nothing chosen yet, saves both as
+ * chosen, so that the pair stays when a third one is added */
+void                      shopno_qs_ibus_keep_preferred (ShopnoQsIBus     *ibus,
+                                                         ShopnoQsSettings *settings);
 
 /* Switches between the two preferred input methods. FALSE, and nothing
  * changes, when fewer than two are chosen. */

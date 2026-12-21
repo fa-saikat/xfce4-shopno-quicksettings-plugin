@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/banner.png" alt="Shopno Quick Settings: a Windows 11 style quick settings flyout and tray for the Xfce panel, showing the flyout with Wi-Fi, Bluetooth, Do not disturb, Night light and Display tiles and the brightness and volume sliders">
+  <img src="docs/screenshots/banner.png" alt="Shopno Quick Settings: a Windows 11 style quick settings flyout and tray for the Xfce panel, showing the flyout with Wi-Fi, Bluetooth, Do not disturb, Night light, Display and Input method tiles and the brightness and volume sliders">
 </p>
 
 <p align="center">
@@ -75,12 +75,32 @@ tile with a chevron opens a page of its own.
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top" align="center">
-      <img src="docs/screenshots/brightness.gif" alt="Dragging the brightness slider in the flyout down and back up on a desktop PC, with a Brightness 100% tooltip" width="400">
+    <td valign="top">
+      <img src="docs/screenshots/input-method.gif" alt="Clicking EN on the panel to switch to Avro Phonetic, shown as BN, and back, then opening the Input method page and switching between Avro Phonetic and English (US) there">
+      <p><b>Input methods.</b> With IBus, a button on the panel shows the current input method and switches between the two you pick, and the tile's page lists them all. See <a href="#input-methods">Input methods</a>.</p>
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/brightness.gif" alt="Dragging the brightness slider in the flyout down and back up on a desktop PC, with a Brightness 100% tooltip">
       <p><b>Brightness on desktops too.</b> Laptops set the built-in screen; desktop PCs set external monitors over DDC/CI, with no extra programs. See <a href="#monitor-brightness">Monitor brightness</a>.</p>
     </td>
   </tr>
 </table>
+
+### Input methods
+
+With [IBus](https://github.com/ibus/ibus) running and two or more input
+methods added in IBus Preferences, an **Input method** tile shows the
+current one. Its page lists them all: click a row to switch to it, and tick
+up to two on the right for quick switching. A button left of the network
+icon then shows the current one, such as **EN** or **BN**, and a click on
+it, or on the tile, switches to the other, like the language button on the
+Windows taskbar. With exactly two input methods added, both are ticked to
+start with. The keyboard layout changes with the input method, as with
+IBus's own switcher, unless **Use system keyboard layout** is on in IBus
+Preferences.
+
+IBus has its own tray icon, which then shows behind the **^** button. To
+hide it, turn off **Show icon on system tray** in IBus Preferences.
 
 Also:
 
@@ -116,7 +136,7 @@ straight away.
 
 | Option | What it does | Default |
 |---|---|---|
-| **Tiles** | Which tiles show: Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light and Display | All |
+| **Tiles** | Which tiles show: Wi-Fi, Ethernet, Bluetooth, Do not disturb, Night light, Display and Input method | All |
 | **Night light color temperature** | From warmer (1500 K) to cooler (6000 K) | 4000 K |
 | **Tray icons** | For each app: on the panel, behind ^, or not shown | Behind ^; nm-applet not shown, since the Wi-Fi tile does its job |
 | **Blur the background behind the flyout** | Background blur, with picom | Off |
@@ -137,12 +157,13 @@ missing is greyed out with a tooltip saying why.
 | Do not disturb  | xfce4-notifyd                                                      |
 | Night light     | An X11 session with XRandR                                         |
 | Display         | xfsettingsd (part of xfce4-settings) on X11                        |
+| Input method    | IBus 1.5.22 or newer, and setxkbmap for the keyboard layouts       |
 | Tray icons      | Apps that use StatusNotifierItem (KDE/AppIndicator tray icons), or |
 |                 | the older XEmbed tray on X11                                       |
 
 The **More … settings** links open nm-connection-editor, blueman-manager,
-pavucontrol, xfce4-display-settings, xfce4-power-manager-settings and
-xfce4-settings-manager when they are installed.
+pavucontrol, xfce4-display-settings, xfce4-power-manager-settings,
+xfce4-settings-manager and ibus-setup when they are installed.
 
 Remove Xfce's **System Tray** plugin from the panel: Shopno Quick Settings
 shows tray icons itself, and with both, icons would show twice. Properties
@@ -185,15 +206,18 @@ Dependencies:
 | libpulse, libpulse-mainloop-glib                 | 15.0            |
 | libX11, libXrandr                                | any, RandR 1.2  |
 | libdbusmenu-gtk3                                 | 16.04           |
+| libibus (optional)                               | 1.5.22          |
 
-You also need `meson`, `ninja`, a C compiler, and `gettext`.
+You also need `meson`, `ninja`, a C compiler, and `gettext`. The input
+method tile is built when libibus is found; `-Dibus=disabled` leaves it out
+and `-Dibus=enabled` makes libibus required.
 
 **Debian / Ubuntu**
 
 ```sh
 sudo apt install build-essential meson ninja-build gettext pkg-config \
   libgtk-3-dev libxfce4panel-2.0-dev libxfce4ui-2-dev libxfce4util-dev libxfconf-0-dev \
-  libnm-dev libpulse-dev libx11-dev libxrandr-dev libdbusmenu-gtk3-dev
+  libnm-dev libpulse-dev libx11-dev libxrandr-dev libdbusmenu-gtk3-dev libibus-1.0-dev
 ```
 
 **Fedora**
@@ -202,14 +226,14 @@ sudo apt install build-essential meson ninja-build gettext pkg-config \
 sudo dnf install gcc meson ninja-build gettext gtk3-devel \
   xfce4-panel-devel libxfce4ui-devel libxfce4util-devel xfconf-devel \
   NetworkManager-libnm-devel pulseaudio-libs-devel libX11-devel libXrandr-devel \
-  libdbusmenu-gtk3-devel
+  libdbusmenu-gtk3-devel ibus-devel
 ```
 
 **Arch Linux**
 
 ```sh
 sudo pacman -S --needed base-devel meson gettext gtk3 xfce4-panel libxfce4ui libxfce4util xfconf \
-  libnm libpulse libx11 libxrandr libdbusmenu-gtk3
+  libnm libpulse libx11 libxrandr libdbusmenu-gtk3 libibus
 ```
 
 Build and install:
@@ -290,7 +314,10 @@ are in
 
 ## Limitations
 
-- **X11 only.** Night light, display layouts and the input grab need X11.
+- **X11 only.** Night light, display layouts, input method keyboard
+  layouts and the input grab need X11.
+- **IBus only.** The input method tile and button work with IBus, not
+  Fcitx or Xfce's keyboard layouts.
 - **No Bluetooth pairing yet.** Pairing new devices needs a PIN agent; use
   Blueman for that.
 - **No enterprise Wi-Fi in the flyout.** 802.1X networks open
@@ -322,9 +349,10 @@ How it is checked today:
 - CI builds the plugin with warnings as errors on Debian 13, Ubuntu 24.04
   (Xfce 4.18), Fedora and Arch, and builds and install-tests the packages
   for each of them. The Debian package also goes through lintian.
-- Before 0.5.0, it went through valgrind in a real panel on a three-monitor
-  test screen, GCC's static analyzer, cppcheck and lintian at its strictest
-  settings. None of them found a problem in the plugin's own code.
+- Before each release since 0.5.0, it goes through valgrind in a real
+  panel on a test screen, GCC's static analyzer, cppcheck and lintian at its
+  strictest settings. What they find in the plugin's own code is fixed
+  before the release.
 - There is no automated test suite in the repository yet.
 
 If you find something wrong in the code, please say so in an issue. It gets

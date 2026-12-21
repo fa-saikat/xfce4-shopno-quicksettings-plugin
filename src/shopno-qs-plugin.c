@@ -480,6 +480,10 @@ shopno_qs_plugin_ibus_update (ShopnoQsPlugin *self)
   gchar                   **preferred;
   gchar                    *tooltip;
 
+  /* Saves a pair picked automatically, so adding a third input method
+   * later does not drop it; the settings then call back here */
+  shopno_qs_ibus_keep_preferred (self->ibus, self->settings);
+
   preferred = shopno_qs_ibus_get_preferred (self->ibus, self->settings);
 
   if (current == NULL || g_strv_length (preferred) != 2)

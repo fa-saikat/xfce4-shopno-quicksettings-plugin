@@ -1,3 +1,15 @@
+xfce4-shopno-quicksettings-plugin (0.6.0-1) unstable; urgency=medium
+
+  * Input method tile and panel button for IBus: the button shows the
+    current input method and switches between two picked on the tile's
+    page, and the keyboard layout follows the input method.
+  * Build-depends on libibus-1.0-dev.
+  * Recommends x11-xkb-utils, for the keyboard layouts of input methods,
+    and suggests ibus.
+  * The description mentions input methods.
+
+ -- FA Saikat <fahimabrar.saikat@gmail.com>  Mon, 21 Dec 2026 23:30:26 +0600
+
 xfce4-shopno-quicksettings-plugin (0.5.0-1) unstable; urgency=medium
 
   * Display tile for multi-monitor layouts: this monitor only, mirror, or

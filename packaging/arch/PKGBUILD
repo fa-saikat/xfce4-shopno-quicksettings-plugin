@@ -1,7 +1,7 @@
 # Maintainer: FA Saikat <fahimabrar.saikat@gmail.com>
 
 pkgname=xfce4-shopno-quicksettings-plugin
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc='Windows 11 style quick settings for the Xfce panel'
 arch=('x86_64' 'aarch64')
@@ -16,6 +16,8 @@ optdepends=('networkmanager: Wi-Fi tile and network icon'
             'upower: battery level'
             'xfce4-notifyd: Do not disturb'
             'xfce4-settings: Display layouts'
+            'ibus: Input method tile and indicator'
+            'xorg-setxkbmap: keyboard layouts of IBus input methods'
             'blueman: More Bluetooth settings'
             'nm-connection-editor: More Wi-Fi settings and enterprise networks'
             'pavucontrol: More volume settings'
