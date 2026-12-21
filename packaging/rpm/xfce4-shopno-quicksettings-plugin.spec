@@ -1,5 +1,5 @@
 Name:           xfce4-shopno-quicksettings-plugin
-Version:        0.5.0
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Windows 11 style quick settings for the Xfce panel
 
@@ -76,6 +76,15 @@ and icon theme.
 %{_prefix}/lib/modules-load.d/shopno-quicksettings-i2c.conf
 
 %changelog
+* Mon Dec 21 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.6.0-1
+- Input method tile and panel button for IBus: the button shows the
+  current input method and switches between two picked on the tile's
+  page, and the keyboard layout follows the input method
+- Builds with libibus 1.5.22 or newer
+- Recommends setxkbmap, for the keyboard layouts of input methods, and
+  suggests ibus
+- The description mentions input methods
+
 * Mon Dec 21 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.5.0-1
 - Display tile for multi-monitor layouts: this monitor only, mirror, or
   extend right or left, applied through Xfce's display settings, with 15

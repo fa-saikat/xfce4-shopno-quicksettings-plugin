@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/banner.png" alt="Shopno Quick Settings: a Windows 11 style quick settings flyout and tray for the Xfce panel, showing the flyout with Wi-Fi, Bluetooth, Do not disturb, Night light and Display tiles and the brightness and volume sliders">
+  <img src="docs/screenshots/banner.png" alt="Shopno Quick Settings: a Windows 11 style quick settings flyout and tray for the Xfce panel, showing the flyout with Wi-Fi, Bluetooth, Do not disturb, Night light, Display and Input method tiles and the brightness and volume sliders">
 </p>
 
 <p align="center">
@@ -349,9 +349,10 @@ How it is checked today:
 - CI builds the plugin with warnings as errors on Debian 13, Ubuntu 24.04
   (Xfce 4.18), Fedora and Arch, and builds and install-tests the packages
   for each of them. The Debian package also goes through lintian.
-- Before 0.5.0, it went through valgrind in a real panel on a three-monitor
-  test screen, GCC's static analyzer, cppcheck and lintian at its strictest
-  settings. None of them found a problem in the plugin's own code.
+- Before each release since 0.5.0, it goes through valgrind in a real
+  panel on a test screen, GCC's static analyzer, cppcheck and lintian at its
+  strictest settings. What they find in the plugin's own code is fixed
+  before the release.
 - There is no automated test suite in the repository yet.
 
 If you find something wrong in the code, please say so in an issue. It gets
