@@ -174,6 +174,17 @@ shopno_qs_tile_set_label (ShopnoQsTile *tile,
 
 
 void
+shopno_qs_tile_set_tooltip (ShopnoQsTile *tile,
+                            const gchar  *tooltip)
+{
+  g_return_if_fail (SHOPNO_IS_QS_TILE (tile));
+
+  gtk_widget_set_tooltip_text (tile->main_button, tooltip);
+}
+
+
+
+void
 shopno_qs_tile_set_active (ShopnoQsTile *tile,
                            gboolean      active)
 {

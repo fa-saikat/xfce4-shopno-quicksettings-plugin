@@ -27,6 +27,8 @@ BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(xrandr)
 
 Requires:       xfce4-panel
+# The Input method tile opens IBus Preferences, packaged apart on Fedora
+Requires:       (ibus-setup if ibus)
 Recommends:     NetworkManager
 Recommends:     bluez
 Recommends:     setxkbmap

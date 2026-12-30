@@ -30,6 +30,9 @@ void       shopno_qs_tile_set_icon_name   (ShopnoQsTile *tile,
                                            const gchar  *icon_name);
 void       shopno_qs_tile_set_label       (ShopnoQsTile *tile,
                                            const gchar  *label);
+/* Replaces the label as the tooltip until the label is set again */
+void       shopno_qs_tile_set_tooltip     (ShopnoQsTile *tile,
+                                           const gchar  *tooltip);
 void       shopno_qs_tile_set_active      (ShopnoQsTile *tile,
                                            gboolean      active);
 
