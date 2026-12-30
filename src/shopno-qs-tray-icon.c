@@ -44,6 +44,10 @@ G_DEFINE_TYPE (ShopnoQsTrayIcon, shopno_qs_tray_icon, GTK_TYPE_BUTTON)
 
 
 
+/* More directories than any tray holds; past it the cache starts over,
+ * so an app that keeps changing its directory cannot grow it forever */
+#define MAX_ICON_THEMES 32
+
 /* Apps that ship their own icons name a directory for them. Keep one
  * icon theme per directory, falling back to the user's theme. */
 static GtkIconTheme *
@@ -58,6 +62,9 @@ shopno_qs_tray_icon_theme_for_path (const gchar *path)
   theme = g_hash_table_lookup (themes, path);
   if (theme == NULL)
     {
+      if (g_hash_table_size (themes) >= MAX_ICON_THEMES)
+        g_hash_table_remove_all (themes);
+
       theme = gtk_icon_theme_new ();
       gtk_icon_theme_set_screen (theme, gdk_screen_get_default ());
       gtk_icon_theme_prepend_search_path (theme, path);

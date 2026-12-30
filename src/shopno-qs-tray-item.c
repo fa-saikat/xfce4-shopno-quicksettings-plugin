@@ -113,8 +113,10 @@ shopno_qs_tray_item_extract_pixbuf (GVariant *variant)
     {
       gsize size = g_variant_get_size (bytes);
 
-      if (width <= 0 || height <= 0 || width * height <= best_width * best_height
-          || size != (gsize) width * height * 4)
+      /* Sizes come from other apps: multiply them only in gsize, which
+       * holds any int width × height × 4 */
+      if (width <= 0 || height <= 0 || size != (gsize) width * height * 4
+          || (gsize) width * height <= (gsize) best_width * best_height)
         continue;
 
       g_free (pixels);
@@ -126,7 +128,7 @@ shopno_qs_tray_item_extract_pixbuf (GVariant *variant)
   if (pixels == NULL)
     return NULL;
 
-  for (gint i = 0; i < best_width * best_height * 4; i += 4)
+  for (gsize i = 0; i < (gsize) best_width * best_height * 4; i += 4)
     {
       guchar alpha = pixels[i];
 
