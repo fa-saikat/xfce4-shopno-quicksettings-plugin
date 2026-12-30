@@ -77,7 +77,7 @@ tile with a chevron opens a page of its own.
   <tr>
     <td valign="top">
       <img src="docs/screenshots/input-method.gif" alt="Clicking EN on the panel to switch to Avro Phonetic, shown as BN, and back, then opening the Input method page and switching between Avro Phonetic and English (US) there">
-      <p><b>Input methods.</b> With IBus, a button on the panel shows the current input method and switches between the two you pick, and the tile's page lists them all. See <a href="#input-methods">Input methods</a>.</p>
+      <p><b>Input methods.</b> With IBus, a button on the panel shows the current input method and switches between the two you pick, and the tile's page lists them all. With only one, the tile opens IBus Preferences to add more. See <a href="#input-methods">Input methods</a>.</p>
     </td>
     <td valign="top">
       <img src="docs/screenshots/brightness.gif" alt="Dragging the brightness slider in the flyout down and back up on a desktop PC, with a Brightness 100% tooltip">
@@ -88,13 +88,14 @@ tile with a chevron opens a page of its own.
 
 ### Input methods
 
-With [IBus](https://github.com/ibus/ibus) running and two or more input
-methods added in IBus Preferences, an **Input method** tile shows the
-current one. Its page lists them all: click a row to switch to it, and tick
-up to two on the right for quick switching. A button left of the network
-icon then shows the current one, such as **EN** or **BN**, and a click on
-it, or on the tile, switches to the other, like the language button on the
-Windows taskbar. With exactly two input methods added, both are ticked to
+With [IBus](https://github.com/ibus/ibus) running, an **Input method** tile
+shows the current input method. With only one, such as English (US), a
+click on the tile opens IBus Preferences, where the **Input Method** tab
+adds more. With two or more, the tile's page lists them all: click a row to
+switch to it, and tick up to two on the right for quick switching. A button
+left of the network icon then shows the current one, such as **EN** or
+**BN**, and a click on it, or on the tile, switches to the other, like the
+language button on the Windows taskbar. With exactly two input methods added, both are ticked to
 start with. The keyboard layout changes with the input method, as with
 IBus's own switcher, unless **Use system keyboard layout** is on in IBus
 Preferences.

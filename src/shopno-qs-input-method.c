@@ -108,8 +108,13 @@ input_method_update (InputMethodTile *input_method)
   current = shopno_qs_ibus_get_current_engine (input_method->ibus);
 
   shopno_qs_tile_set_label (tile, current != NULL ? current->longname : _("Input method"));
+
+  /* Shown with a single input method too, so people find where to add
+   * more; the panel button waits for two */
   shopno_qs_window_set_tile_present (input_method->window, input_method->tile,
-                                     shopno_qs_ibus_is_connected (input_method->ibus) && n_engines >= 2);
+                                     shopno_qs_ibus_is_connected (input_method->ibus));
+  if (n_engines < 2)
+    shopno_qs_tile_set_tooltip (tile, _("Add input methods in IBus Preferences"));
 
   /* The page: each input method, the current one in bold, with a tick
    * on the two the panel switches between */
@@ -159,10 +164,27 @@ input_method_row_activated (GtkListBox      *list,
 
 
 
+/* With fewer than two input methods there is nothing to pick from, so
+ * the tile opens IBus Preferences to add more */
+static gboolean
+input_method_open_setup (InputMethodTile *input_method)
+{
+  if (shopno_qs_ibus_get_n_engines (input_method->ibus) >= 2)
+    return FALSE;
+
+  if (!shopno_qs_launch (GTK_WIDGET (input_method->window), settings_commands))
+    g_warning ("Failed to run \"%s\": not found", settings_commands[0]);
+
+  return TRUE;
+}
+
+
+
 static void
 input_method_details (InputMethodTile *input_method)
 {
-  shopno_qs_window_show_page (input_method->window, PAGE_NAME);
+  if (!input_method_open_setup (input_method))
+    shopno_qs_window_show_page (input_method->window, PAGE_NAME);
 }
 
 
@@ -172,8 +194,9 @@ input_method_details (InputMethodTile *input_method)
 static void
 input_method_toggled (InputMethodTile *input_method)
 {
-  if (!shopno_qs_ibus_switch (input_method->ibus, input_method->settings))
-    input_method_details (input_method);
+  if (!input_method_open_setup (input_method)
+      && !shopno_qs_ibus_switch (input_method->ibus, input_method->settings))
+    shopno_qs_window_show_page (input_method->window, PAGE_NAME);
 }
 
 
